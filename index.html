@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RK Sports Wear — Weekly Salary System</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="page">
+
+  <!-- ── App Header ── -->
+  <header class="app-header">
+    <div class="header-logo">
+      <img id="header-logo-img" src="" alt="RK Sports Wear Logo" style="background:transparent;display:none;">
+      <div>
+        <div style="font-size:11px;font-weight:700;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.8px;">RK SPORTS WEAR</div>
+        <div style="font-size:11px;color:rgba(255,255,255,.55);margin-top:3px;">Sri Complex, Near Udhayam Theater, Manapparai – 621 306</div>
+      </div>
+    </div>
+    <div class="header-info">
+      <div class="header-title">Weekly Salary System</div>
+      <div class="header-week header-week-btn" id="week-str" onclick="openPreview()" title="Click to preview week summary">
+        <span id="week-str-text">—</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="11" height="11" style="margin-left:4px;opacity:.7;vertical-align:middle;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── Stats Bar ── -->
+  <div class="stats-bar">
+    <div class="stat-card">
+      <div class="stat-label">Employees</div>
+      <div class="stat-value" id="s-emp">0</div>
+    </div>
+    <div class="stat-card highlight">
+      <div class="stat-label">Total Payable</div>
+      <div class="stat-value" id="s-pay">₹0</div>
+    </div>
+    <div class="stat-card warn">
+      <div class="stat-label">Total Advance</div>
+      <div class="stat-value" id="s-adv">₹0</div>
+    </div>
+  </div>
+
+  <!-- ── Entry Form ── -->
+  <section class="card">
+    <div class="card-header">
+      <h2 class="card-title" id="form-title">Add Employee Salary</h2>
+      <button class="btn btn-manage" onclick="openMasterModal()" title="View, edit or delete saved employees">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+        <span class="btn-label-full">Manage Employees</span>
+        <span class="btn-label-short">Manage</span>
+      </button>
+    </div>
+
+    <!-- Edit mode banner -->
+    <div id="edit-banner" class="edit-banner" style="display:none;"></div>
+
+    <div class="section-tag">Employee Details</div>
+    <div class="form-grid g4" style="margin-bottom:14px;">
+
+      <!-- Employee ID with autocomplete -->
+      <div class="field" style="position:relative;">
+        <label for="f-id">Employee ID</label>
+        <input type="text" id="f-id" placeholder="RK_001" autocomplete="off"
+               oninput="onIdInput(this.value)"
+               onfocus="onIdFocus()"
+               onkeydown="onIdKeydown(event)" />
+        <div class="id-dropdown" id="id-dropdown" style="display:none;"></div>
+      </div>
+
+      <div class="field">
+        <label for="f-name">Employee Name</label>
+        <input type="text" id="f-name" placeholder="Enter Employee Name" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="f-phone">Phone Number</label>
+        <input type="tel" id="f-phone" placeholder="+91 9XXXXXXXXX" />
+      </div>
+      <div class="field">
+        <label for="f-addr">Address</label>
+        <input type="text" id="f-addr" placeholder="Address" />
+      </div>
+    </div>
+
+    <hr class="form-divider" />
+    <div class="section-tag" style="margin-top:10px;">Salary Details</div>
+    <div class="form-grid g4" style="margin-top:6px;">
+      <div class="field">
+        <label for="f-days">Days Worked</label>
+        <input type="number" id="f-days" placeholder="0" min="0" max="7" step="0.5" />
+      </div>
+      <div class="field">
+        <label for="f-rate">Salary/Day (₹)</label>
+        <input type="number" id="f-rate" placeholder="0" min="0" />
+      </div>
+      <div class="field">
+        <label for="f-adv">Advance This Week (₹)</label>
+        <input type="number" id="f-adv" placeholder="0" min="0" />
+      </div>
+      <div class="field">
+        <label for="f-oldadv">Old Advance (₹)</label>
+        <input type="number" id="f-oldadv" placeholder="0" min="0" />
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" id="btn-add" onclick="addEntry()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Employee
+      </button>
+      <button class="btn btn-ghost" onclick="clearForm()">Clear</button>
+      <button class="btn btn-cancel-edit" id="btn-cancel-edit" onclick="cancelEdit()" style="display:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        Cancel Edit
+      </button>
+    </div>
+  </section>
+
+  <!-- ── Salary Sheet ── -->
+  <section class="card">
+    <div class="card-header">
+      <h2 class="card-title">Weekly Salary Sheet</h2>
+      <button class="btn btn-overall" onclick="dlOverall()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h4a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+        <span class="btn-label-full">Download Overall PDF</span>
+        <span class="btn-label-short">PDF</span>
+      </button>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <!-- Empty state -->
+    <div class="empty-state" id="empty-state">
+      <div class="empty-icon">📋</div>
+      No salary entries yet — add an employee above.
+    </div>
+
+    <!-- Salary table -->
+    <div class="table-scroll">
+      <table id="sal-table" style="display:none;">
+        <thead>
+          <tr>
+            <th>Emp ID</th>
+            <th>Name</th>
+            <th class="hide-sm">Phone</th>
+            <th class="hide-sm">Address</th>
+            <th>Days</th>
+            <th class="hide-xs">Sal/Day</th>
+            <th class="hide-xs">Gross</th>
+            <th class="hide-xs">Adv</th>
+            <th class="hide-xs">Old Adv</th>
+            <th>Net Pay</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="sal-body"></tbody>
+        <tfoot id="sal-foot"></tfoot>
+      </table>
+    </div>
+  </section>
+
+</div><!-- /page -->
+
+<!-- ══════════════════════════════════════════════
+     WEEK PREVIEW MODAL
+══════════════════════════════════════════════ -->
+<div class="modal-overlay" id="preview-modal" onclick="closePreviewOutside(event)">
+  <div class="modal-box" id="preview-box">
+
+    <div class="modal-header">
+      <div class="modal-header-left">
+        <img id="modal-logo" src="" alt="" style="height:38px;display:none;margin-right:12px;">
+        <div>
+          <div class="modal-co">RK SPORTS WEAR</div>
+          <div class="modal-week-label" id="modal-week-label">—</div>
+        </div>
+      </div>
+      <button class="modal-close" onclick="closePreview()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="18" height="18"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="modal-summary" id="modal-summary"></div>
+
+    <div class="modal-empty" id="modal-empty" style="display:none;">
+      <div style="font-size:28px;margin-bottom:6px;opacity:.35;">📋</div>
+      No entries yet — add employees to see the preview.
+    </div>
+
+    <div class="modal-table-wrap" id="modal-table-wrap">
+      <table class="modal-table" id="modal-table"></table>
+    </div>
+
+    <div class="modal-footer" id="modal-footer">
+      <button class="btn btn-overall" onclick="dlOverall();closePreview();">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h4a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+        Download Overall PDF
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     EMPLOYEE MASTER MODAL
+══════════════════════════════════════════════ -->
+<div class="modal-overlay" id="master-modal" onclick="closeMasterOutside(event)">
+  <div class="modal-box" id="master-box">
+
+    <div class="modal-header">
+      <div class="modal-header-left">
+        <div>
+          <div class="modal-co">RK SPORTS WEAR</div>
+          <div class="modal-week-label">Saved Employee Profiles</div>
+        </div>
+      </div>
+      <button class="modal-close" onclick="closeMasterModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="18" height="18"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <!-- Inline edit form -->
+    <div id="master-edit-form" style="display:none;" class="master-edit-form">
+      <div class="master-edit-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        Editing Employee — <span id="master-edit-id-label"></span>
+      </div>
+      <div class="form-grid g4" style="margin-bottom:10px;">
+        <div class="field">
+          <label for="me-id">Employee ID</label>
+          <input type="text" id="me-id" placeholder="RK_001" readonly style="background:var(--offwhite);cursor:not-allowed;" />
+        </div>
+        <div class="field">
+          <label for="me-name">Employee Name</label>
+          <input type="text" id="me-name" placeholder="Enter Name" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="me-phone">Phone Number</label>
+          <input type="tel" id="me-phone" placeholder="+91 9XXXXXXXXX" />
+        </div>
+        <div class="field">
+          <label for="me-addr">Address</label>
+          <input type="text" id="me-addr" placeholder="Address" />
+        </div>
+      </div>
+      <div class="form-grid g4" style="margin-bottom:12px;">
+        <div class="field">
+          <label for="me-rate">Salary / Day (₹)</label>
+          <input type="number" id="me-rate" placeholder="0" min="0" />
+        </div>
+      </div>
+      <div class="btn-row" style="margin-top:0;">
+        <button class="btn btn-primary" style="max-width:200px;" onclick="saveMasterEdit()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><path d="M20 6L9 17l-5-5"/></svg>
+          Update Employee Details
+        </button>
+        <button class="btn btn-ghost" onclick="cancelMasterEdit()">Cancel</button>
+      </div>
+    </div>
+
+    <!-- Employee list -->
+    <div id="master-list-wrap" class="modal-table-wrap">
+      <div id="master-empty" class="modal-empty" style="display:none;">
+        <div style="font-size:28px;margin-bottom:6px;opacity:.35;">👤</div>
+        No saved employees yet — add one from the form above.
+      </div>
+      <table class="modal-table" id="master-table" style="display:none;">
+        <thead>
+          <tr>
+            <th>Emp ID</th>
+            <th>Name</th>
+            <th>Phone</th>
+            <th>Address</th>
+            <th>Rate/Day</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="master-tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="modal-footer" id="master-footer">
+      <span id="master-count-label" style="font-size:12px;color:var(--muted);align-self:center;flex:1;"></span>
+      <button class="btn btn-ghost" onclick="closeMasterModal()">Close</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- Backdrop to close autocomplete dropdown -->
+<div id="dropdown-backdrop" onclick="closeIdDropdown()" style="display:none;position:fixed;inset:0;z-index:99;"></div>
+
+<!-- ── Scripts ── -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="logo.js"></script>
+<script src="script.js"></script>
+
+</body>
+</html>
